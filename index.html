@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>I Love You - Portrait</title>
+  <title>one love, every language</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
-      background: #050201;
+      background: #0c0703;
       overflow: hidden;
       font-family: 'Georgia', serif;
-      color: #ffdfb8;
+      color: #f4dfbe;
       height: 100vh;
       touch-action: none;
     }
@@ -19,30 +19,88 @@
       width: 100vw;
       height: 100vh;
     }
+    #top-title {
+      position: fixed;
+      top: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-style: italic;
+      font-size: clamp(24px, 5.5vw, 44px);
+      color: #f6e7cf;
+      letter-spacing: 0.4px;
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.85);
+      pointer-events: none;
+      z-index: 15;
+      white-space: nowrap;
+    }
+    .edge-fade {
+      position: fixed;
+      left: 0;
+      right: 0;
+      height: 18vh;
+      pointer-events: none;
+      z-index: 12;
+    }
+    .edge-top {
+      top: 0;
+      background: linear-gradient(to bottom, #0b0602 10%, transparent 100%);
+    }
+    .edge-bottom {
+      bottom: 0;
+      background: linear-gradient(to top, #0b0602 18%, transparent 100%);
+    }
+    #ring {
+      position: fixed;
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(240, 196, 128, 0.85);
+      box-shadow: 0 0 18px rgba(235, 180, 100, 0.45), inset 0 0 14px rgba(235, 180, 100, 0.2);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      z-index: 20;
+    }
+    #pill {
+      position: fixed;
+      transform: translate(-118%, -50%);
+      padding: 6px 14px;
+      border-radius: 10px;
+      background: rgba(34, 23, 12, 0.92);
+      border: 1px solid rgba(210, 165, 100, 0.45);
+      color: #efe2ca;
+      font-size: 13px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      z-index: 21;
+      white-space: nowrap;
+    }
     #start-overlay {
       position: fixed;
       inset: 0;
-      background: radial-gradient(circle at center, rgba(45,22,7,0.92), #050201 82%);
+      background: rgba(11, 6, 3, 0.94);
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       gap: 16px;
-      z-index: 30;
+      z-index: 35;
       cursor: pointer;
-      transition: opacity 0.8s ease;
+      transition: opacity 0.7s ease;
     }
-    #intro-text {
-      font-size: clamp(32px, 7vw, 62px);
-      color: #ffe8c9;
-      text-shadow: 0 0 28px rgba(255, 155, 65, 0.95);
+    #start-title {
+      font-style: italic;
+      font-size: clamp(28px, 6vw, 48px);
+      color: #f6e7cf;
     }
     #start-btn {
-      padding: 10px 24px;
+      padding: 10px 22px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 210, 150, 0.8);
-      background: rgba(255, 150, 60, 0.18);
-      color: #fff3e2;
+      border: 1px solid rgba(240, 196, 128, 0.75);
+      background: rgba(210, 155, 80, 0.16);
+      color: #f6e7cf;
       font-size: 14px;
     }
     #music-toggle {
@@ -52,26 +110,11 @@
       z-index: 25;
       padding: 7px 13px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 200, 130, 0.45);
-      background: rgba(16, 9, 4, 0.82);
-      color: #ffe8c8;
+      border: 1px solid rgba(235, 190, 125, 0.45);
+      background: rgba(20, 12, 6, 0.85);
+      color: #f2e1c4;
       font-size: 12px;
       cursor: pointer;
-    }
-    #tooltip {
-      position: fixed;
-      pointer-events: none;
-      background: rgba(18, 10, 4, 0.92);
-      border: 1px solid rgba(255, 205, 140, 0.7);
-      color: #fff2e0;
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-style: italic;
-      opacity: 0;
-      transform: translate(-50%, -140%);
-      z-index: 20;
-      white-space: nowrap;
     }
   </style>
 </head>
@@ -80,35 +123,42 @@
   <audio id="bg-music" src="song.mp3" loop preload="auto"></audio>
 
   <div id="start-overlay">
-    <div id="intro-text">I love you</div>
+    <div id="start-title">one love, every language</div>
     <button id="start-btn" type="button">Tap to Open &amp; Play Music</button>
   </div>
 
-  <button id="music-toggle" type="button">Music: Off</button>
-  <div id="tooltip"></div>
+  <div class="edge-fade edge-top"></div>
+  <div id="top-title">one love, every language</div>
   <canvas id="canvas"></canvas>
+  <div class="edge-fade edge-bottom"></div>
+
+  <div id="ring"></div>
+  <div id="pill"></div>
+  <button id="music-toggle" type="button">Music: Off</button>
 
   <script>
     const IMAGE_SRC = 'photo.jpg';
 
     const phrases = [
-      { lang: 'English', text: 'ILOVEYOU' },
-      { lang: 'Spanish', text: 'TEAMO' },
-      { lang: 'French', text: 'JETAIME' },
-      { lang: 'Italian', text: 'TIAMO' },
-      { lang: 'German', text: 'ICHLIEBEDICH' },
-      { lang: 'Portuguese', text: 'EUTEAMO' },
-      { lang: 'Turkish', text: 'SENISEVIYORUM' },
-      { lang: 'Hindi', text: 'मैंतुमसेप्यारकरताहूँ' },
-      { lang: 'Arabic', text: 'أحبك' },
-      { lang: 'Japanese', text: '愛してる' },
-      { lang: 'Korean', text: '사랑해' }
+      { lang: 'English', text: 'I love you · ' },
+      { lang: 'Hindi', text: 'मैं तुमसे प्यार करता हूँ · ' },
+      { lang: 'Spanish', text: 'Te amo · ' },
+      { lang: 'French', text: 'Je t\'aime · ' },
+      { lang: 'Italian', text: 'Ti amo · ' },
+      { lang: 'German', text: 'Ich liebe dich · ' },
+      { lang: 'Portuguese', text: 'Eu te amo · ' },
+      { lang: 'Turkish', text: 'Seni seviyorum · ' },
+      { lang: 'Arabic', text: 'أحبك · ' },
+      { lang: 'Japanese', text: '愛してる · ' },
+      { lang: 'Korean', text: '사랑해 · ' },
+      { lang: 'Russian', text: 'Я тебя люблю · ' }
     ];
 
     const audio = document.getElementById('bg-music');
     const overlay = document.getElementById('start-overlay');
     const toggleBtn = document.getElementById('music-toggle');
-    const tooltip = document.getElementById('tooltip');
+    const ring = document.getElementById('ring');
+    const pill = document.getElementById('pill');
 
     function updateMusicLabel() {
       toggleBtn.textContent = audio.paused ? 'Music: Off' : 'Music: On';
@@ -116,7 +166,7 @@
 
     overlay.addEventListener('click', async () => {
       overlay.style.opacity = 0;
-      setTimeout(() => { overlay.style.display = 'none'; }, 800);
+      setTimeout(() => { overlay.style.display = 'none'; }, 700);
       try { audio.volume = 0.7; await audio.play(); } catch (e) {}
       updateMusicLabel();
     });
@@ -130,20 +180,19 @@
     const canvas = document.getElementById('canvas');
     const ctx = canvas.getContext('2d');
 
-    let w, h, cells = [];
+    let w, h, lines = [];
     let pointer = { x: -9999, y: -9999, active: false };
-    let zoom = 1.55;
 
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.src = IMAGE_SRC;
 
     img.onload = () => {
-      buildPortrait();
-      requestAnimationFrame(render);
+      buildLines();
+      render();
     };
 
-    function buildPortrait() {
+    function buildLines() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       w = window.innerWidth;
       h = window.innerHeight;
@@ -151,133 +200,99 @@
       canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
+      // Portrait ko center mein aur thoda upar frame karein
       const off = document.createElement('canvas');
       off.width = w;
       off.height = h;
       const octx = off.getContext('2d');
 
-      const imgRatio = img.width / img.height;
-      const viewRatio = w / h;
-      let drawW, drawH, offsetX, offsetY;
-
-      if (viewRatio < imgRatio) {
-        drawW = w * 0.98;
-        drawH = drawW / imgRatio;
-      } else {
-        drawH = h * 0.95;
-        drawW = drawH * imgRatio;
-      }
-      offsetX = (w - drawW) / 2;
-      offsetY = (h - drawH) / 2;
+      const scale = Math.max(w / img.width, (h * 0.74) / img.height) * 0.92;
+      const drawW = img.width * scale;
+      const drawH = img.height * scale;
+      const offsetX = (w - drawW) / 2;
+      const offsetY = h * 0.08;
 
       octx.fillStyle = '#000';
       octx.fillRect(0, 0, w, h);
       octx.drawImage(img, offsetX, offsetY, drawW, drawH);
 
       const data = octx.getImageData(0, 0, w, h).data;
-      const lumMap = new Float32Array(w * h);
+      const stepY = 5.4;
+      const stepX = 3.6;
 
-      for (let i = 0; i < w * h; i++) {
-        const p = i * 4;
-        lumMap[i] = (0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2]) / 255;
-      }
+      lines = [];
+      let pIdx = 0;
 
-      cells = [];
-      const stepY = w < 600 ? 6.8 : 7.8;
-      const stepX = w < 600 ? 4.8 : 5.4;
-      let pIndex = 0;
-
-      for (let y = 1; y < h - 1; y += stepY) {
-        const phrase = phrases[pIndex % phrases.length];
-        pIndex++;
+      for (let y = 0; y < h; y += stepY) {
+        const phrase = phrases[pIdx % phrases.length];
+        pIdx++;
+        const segs = [];
         let charIdx = 0;
 
-        for (let x = 1; x < w - 1; x += stepX) {
-          const px = Math.floor(x);
-          const py = Math.floor(y);
-          const idx = py * w + px;
+        for (let x = 0; x < w; x += stepX) {
+          const px = Math.min(w - 1, Math.floor(x));
+          const py = Math.min(h - 1, Math.floor(y));
+          const idx = (py * w + px) * 4;
 
-          // Simple Sobel edge strength for crisp outlines
-          const gx =
-            -lumMap[idx - w - 1] - 2 * lumMap[idx - 1] - lumMap[idx + w - 1] +
-            lumMap[idx - w + 1] + 2 * lumMap[idx + 1] + lumMap[idx + w + 1];
-          const gy =
-            -lumMap[idx - w - 1] - 2 * lumMap[idx - w] - lumMap[idx - w + 1] +
-            lumMap[idx + w - 1] + 2 * lumMap[idx + w] + lumMap[idx + w + 1];
-          const edge = Math.min(1, Math.hypot(gx, gy) * 1.6);
+          let lum = (0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2]) / 255;
+          // Soft studio sepia-gold curve (background faint, face crisp)
+          lum = Math.pow(lum, 0.78);
+          const vMask = Math.sin(Math.min(1, Math.max(0, y / h)) * Math.PI);
+          const strength = Math.min(1, (0.12 + lum * 0.95) * (0.45 + vMask * 0.65));
 
-          let lum = Math.pow(lumMap[idx], 0.68);
-          let score = Math.min(1, lum * 0.85 + edge * 0.65);
-
-          if (score > 0.16) {
-            const ch = phrase.text[charIdx % phrase.text.length];
-            charIdx++;
-            cells.push({ x, y, ch, lum: score, edge, lang: phrase.lang });
-          }
+          const ch = phrase.text[charIdx % phrase.text.length];
+          charIdx++;
+          segs.push({ x, ch, strength, lang: phrase.lang });
         }
+        lines.push({ y, segs });
       }
     }
 
     function render() {
-      ctx.fillStyle = '#050201';
+      ctx.fillStyle = '#0b0602';
       ctx.fillRect(0, 0, w, h);
 
-      zoom += (1 - zoom) * 0.035;
-
-      ctx.save();
-      ctx.translate(w / 2, h / 2);
-      ctx.scale(zoom, zoom);
-      ctx.translate(-w / 2, -h / 2);
-
-      const fontSize = w < 600 ? 6.8 : 7.8;
-      ctx.font = `700 ${fontSize}px Georgia, serif`;
+      ctx.font = '500 4.6px Georgia, serif';
       ctx.textBaseline = 'top';
 
-      let activeLang = null;
-      const radius = w < 600 ? 95 : 130;
+      let hoveredLang = null;
 
-      for (let i = 0; i < cells.length; i++) {
-        const c = cells[i];
-        let boost = 0;
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        for (let j = 0; j < line.segs.length; j++) {
+          const s = line.segs[j];
+          let boost = 0;
 
-        if (pointer.active) {
-          const dx = c.x - pointer.x;
-          const dy = c.y - pointer.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < radius) {
-            boost = 1 - dist / radius;
-            if (dist < 24) activeLang = c.lang;
+          if (pointer.active) {
+            const dist = Math.hypot(s.x - pointer.x, line.y - pointer.y);
+            if (dist < 62) {
+              boost = 1 - dist / 62;
+              if (dist < 38) hoveredLang = s.lang;
+            }
           }
+
+          const r = Math.min(255, Math.floor(170 + s.strength * 72 + boost * 35));
+          const g = Math.min(255, Math.floor(125 + s.strength * 88 + boost * 40));
+          const b = Math.min(255, Math.floor(78 + s.strength * 68 + boost * 25));
+          const a = Math.min(1, 0.14 + s.strength * 0.82 + boost * 0.25);
+
+          ctx.fillStyle = `rgba(${r},${g},${b},${a})`;
+          ctx.fillText(s.ch, s.x, line.y);
         }
-
-        const r = Math.min(255, Math.floor(205 + c.lum * 50 + boost * 35));
-        const g = Math.min(255, Math.floor(115 * c.lum + c.edge * 45 + boost * 115));
-        const b = Math.min(255, Math.floor(48 * c.lum + boost * 95));
-        const a = Math.min(1, c.lum * 0.96 + boost * 0.35);
-
-        ctx.fillStyle = `rgba(${r},${g},${b},${a})`;
-        ctx.fillText(c.ch, c.x, c.y);
       }
 
       if (pointer.active) {
-        const grad = ctx.createRadialGradient(pointer.x, pointer.y, 4, pointer.x, pointer.y, radius);
-        grad.addColorStop(0, 'rgba(255, 200, 125, 0.25)');
-        grad.addColorStop(1, 'rgba(255, 140, 50, 0)');
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(pointer.x, pointer.y, radius, 0, Math.PI * 2);
-        ctx.fill();
-      }
+        ring.style.left = pointer.x + 'px';
+        ring.style.top = pointer.y + 'px';
+        ring.style.opacity = 1;
 
-      ctx.restore();
-
-      if (pointer.active && activeLang) {
-        tooltip.textContent = activeLang;
-        tooltip.style.left = pointer.x + 'px';
-        tooltip.style.top = pointer.y + 'px';
-        tooltip.style.opacity = 1;
+        pill.textContent = hoveredLang || 'Hindi';
+        pill.style.left = (pointer.x - 36) + 'px';
+        pill.style.top = pointer.y + 'px';
+        pill.style.opacity = 1;
       } else {
-        tooltip.style.opacity = 0;
+        ring.style.opacity = 0;
+        pill.style.opacity = 0;
       }
 
       requestAnimationFrame(render);
@@ -295,7 +310,7 @@
     }, { passive: true });
     window.addEventListener('mouseleave', () => { pointer.active = false; });
     window.addEventListener('touchend', () => { pointer.active = false; });
-    window.addEventListener('resize', buildPortrait);
+    window.addEventListener('resize', buildLines);
   </script>
 </body>
 </html>
