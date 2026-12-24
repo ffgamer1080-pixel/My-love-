@@ -5,493 +5,145 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>one love, every language</title>
   <style>
-    :root {
-      --bg: #080402;
-      --gold: #f0c27b;
-      --gold-soft: rgba(240, 194, 123, 0.45);
-      --panel: rgba(24, 14, 7, 0.78);
-      --text: #f7ead6;
-    }
     * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: var(--bg);
-      color: var(--text);
-      font-family: Georgia, "Noto Sans Devanagari", "Noto Sans Arabic", "Noto Sans CJK SC", serif;
+      width: 100%; height: 100%; overflow: hidden;
+      background: #0a0502; color: #f7ead6;
+      font-family: Georgia, "Noto Sans Devanagari", serif;
       touch-action: none;
     }
+    .stage {
+      position: fixed; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .portrait {
+      position: absolute;
+      width: min(96vw, 560px);
+      height: 76vh;
+      top: 10vh;
+      object-fit: contain;
+      object-position: center top;
+      filter: sepia(0.82) contrast(1.28) brightness(0.85);
+      opacity: 0.88;
+      pointer-events: none;
+    }
     canvas {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      display: block;
+      position: relative; z-index: 2;
+      width: 100%; height: 100%;
+      mix-blend-mode: screen;
     }
     .vignette {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
+      position: fixed; inset: 0; z-index: 4; pointer-events: none;
       background:
-        radial-gradient(circle at 50% 45%, transparent 42%, rgba(5, 2, 1, 0.88) 100%),
-        linear-gradient(to bottom, rgba(7, 4, 2, 0.92) 0%, transparent 18%, transparent 80%, rgba(7, 4, 2, 0.96) 100%);
-      z-index: 5;
+        radial-gradient(circle at 50% 45%, transparent 38%, rgba(6,3,1,0.92) 100%),
+        linear-gradient(to bottom, #0a0502 0%, transparent 16%, transparent 82%, #0a0502 100%);
     }
-    #header {
-      position: fixed;
-      top: env(safe-area-inset-top, 18px);
-      left: 50%;
-      transform: translateX(-50%);
-      margin-top: 14px;
-      z-index: 12;
-      text-align: center;
-      pointer-events: none;
-      width: 92%;
+    h1 {
+      position: fixed; top: 22px; left: 50%; transform: translateX(-50%);
+      z-index: 10; font-style: italic; font-weight: 400;
+      font-size: clamp(24px, 5.5vw, 44px);
+      color: #faeedc; text-shadow: 0 4px 22px #000;
+      white-space: nowrap; pointer-events: none;
     }
-    #header h1 {
-      font-style: italic;
-      font-weight: 400;
-      font-size: clamp(24px, 5.4vw, 44px);
-      letter-spacing: 0.5px;
-      color: #faeedc;
-      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.95), 0 0 28px rgba(240, 178, 92, 0.25);
+    #ring {
+      position: fixed; width: 78px; height: 78px; border-radius: 50%;
+      border: 1.5px solid rgba(248, 204, 132, 0.92);
+      box-shadow: 0 0 20px rgba(240, 178, 86, 0.55);
+      transform: translate(-50%, -50%); pointer-events: none;
+      opacity: 0; z-index: 20; transition: opacity 0.12s ease;
     }
-    #lens-ring {
-      position: fixed;
-      width: 84px;
-      height: 84px;
-      border-radius: 50%;
-      border: 1.5px solid rgba(250, 206, 134, 0.9);
-      box-shadow:
-        0 0 22px rgba(245, 178, 82, 0.55),
-        inset 0 0 18px rgba(245, 178, 82, 0.28);
-      transform: translate(-50%, -50%) scale(0.85);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.16s ease, transform 0.16s ease;
-      z-index: 20;
-    }
-    #lang-pill {
-      position: fixed;
-      transform: translate(-115%, -50%);
-      padding: 7px 14px;
-      border-radius: 12px;
-      background: var(--panel);
-      backdrop-filter: blur(8px);
-      border: 1px solid var(--gold-soft);
-      color: #fff2de;
-      font-size: 13px;
-      letter-spacing: 0.3px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.16s ease;
-      z-index: 21;
-      white-space: nowrap;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+    #pill {
+      position: fixed; transform: translate(-115%, -50%);
+      padding: 6px 13px; border-radius: 10px;
+      background: rgba(28, 17, 9, 0.92); border: 1px solid rgba(240, 194, 123, 0.55);
+      color: #fff2de; font-size: 13px; pointer-events: none;
+      opacity: 0; z-index: 21; white-space: nowrap;
     }
     #controls {
-      position: fixed;
-      bottom: max(14px, env(safe-area-inset-bottom));
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      gap: 8px;
-      z-index: 22;
-      flex-wrap: wrap;
-      justify-content: center;
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 8px; z-index: 25;
     }
     .btn {
-      padding: 8px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--gold-soft);
-      background: var(--panel);
-      backdrop-filter: blur(8px);
-      color: var(--text);
-      font-size: 12px;
+      padding: 8px 14px; border-radius: 999px;
+      border: 1px solid rgba(240, 194, 123, 0.5);
+      background: rgba(22, 13, 7, 0.88); color: #f7ead6; font-size: 12px;
       cursor: pointer;
-      transition: transform 0.15s ease, border-color 0.15s ease;
-    }
-    .btn:active { transform: scale(0.96); }
-    .btn.active { border-color: var(--gold); box-shadow: 0 0 14px rgba(240, 194, 123, 0.35); }
-    #overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 40;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 18px;
-      background: radial-gradient(circle at center, rgba(46, 24, 9, 0.94), #070402 82%);
-      transition: opacity 0.8s ease;
-      cursor: pointer;
-    }
-    #overlay .title {
-      font-style: italic;
-      font-size: clamp(28px, 6.5vw, 52px);
-      color: #faeedc;
-      text-shadow: 0 0 30px rgba(240, 170, 80, 0.45);
-    }
-    #overlay .sub {
-      font-size: 13px;
-      color: #dec7a6;
-      opacity: 0.9;
-    }
-    #status {
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      color: #e9d2b0;
-      font-size: 14px;
-      z-index: 15;
-      display: none;
     }
   </style>
 </head>
 <body>
   <audio id="bgm" src="song.mp3" loop preload="auto"></audio>
-
-  <div id="overlay">
-    <div class="title">one love, every language</div>
-    <button class="btn" id="enter-btn" type="button">Tap to Enter &amp; Play</button>
-    <div class="sub">Touch ya hover karke har language dekhein</div>
+  <div class="stage">
+    <img class="portrait" src="photo.jpg" alt="Portrait" />
+    <canvas id="c"></canvas>
   </div>
-
   <div class="vignette"></div>
-  <div id="header"><h1>one love, every language</h1></div>
-  <div id="status">Photo load ho rahi hai...</div>
-
-  <canvas id="scene"></canvas>
-  <div id="lens-ring"></div>
-  <div id="lang-pill"></div>
-
+  <h1>one love, every language</h1>
+  <div id="ring"></div>
+  <div id="pill"></div>
   <div id="controls">
-    <button class="btn active" id="tour-btn" type="button">Auto Glow: On</button>
     <button class="btn" id="music-btn" type="button">Music: Off</button>
-    <button class="btn" id="snap-btn" type="button">Save PNG</button>
   </div>
 
   <script>
-    const IMAGE_SRC = 'photo.jpg';
-
-    const LANGUAGES = [
+    const LANGS = [
       ['English', 'I love you · '],
       ['Hindi', 'मैं तुमसे प्यार करता हूँ · '],
-      ['Spanish', 'Te amo · '],
       ['French', "Je t'aime · "],
-      ['Italian', 'Ti amo · '],
-      ['German', 'Ich liebe dich · '],
-      ['Portuguese', 'Eu te amo · '],
-      ['Japanese', '愛してる · '],
-      ['Korean', '사랑해 · '],
-      ['Chinese', '我爱你 · '],
-      ['Russian', 'Я тебя люблю · '],
+      ['Spanish', 'Te amo · '],
       ['Arabic', 'أحبك · '],
-      ['Turkish', 'Seni seviyorum · '],
-      ['Urdu', 'میں تم سے پیار کرتا ہوں · '],
-      ['Bengali', 'আমি তোমায় ভালোবাসি · '],
-      ['Tamil', 'நான் உன்னை காதலிக்கிறேன் · '],
-      ['Telugu', 'నేను నిన్ను ప్రేమిస్తున్నాను · '],
-      ['Marathi', 'मी तुझ्यावर प्रेम करतो · '],
-      ['Gujarati', 'હું તને પ્રેમ કરું છું · '],
-      ['Punjabi', 'ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ · '],
-      ['Persian', 'دوستت دارم · '],
-      ['Hebrew', 'אני אוהב אותך · '],
-      ['Greek', "Σ'αγαπώ · "],
-      ['Dutch', 'Ik hou van jou · ']
+      ['Japanese', '愛してる · '],
+      ['Korean', '사랑해 · ']
     ];
-
-    const canvas = document.getElementById('scene');
-    const ctx = canvas.getContext('2d', { alpha: false });
-    const overlay = document.getElementById('overlay');
-    const enterBtn = document.getElementById('enter-btn');
-    const tourBtn = document.getElementById('tour-btn');
-    const musicBtn = document.getElementById('music-btn');
-    const snapBtn = document.getElementById('snap-btn');
-    const lensRing = document.getElementById('lens-ring');
-    const langPill = document.getElementById('lang-pill');
-    const statusEl = document.getElementById('status');
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const ring = document.getElementById('ring');
+    const pill = document.getElementById('pill');
     const bgm = document.getElementById('bgm');
+    const musicBtn = document.getElementById('music-btn');
+    let w, h;
 
-    let vw = 0, vh = 0, dpr = 1;
-    let rows = [];
-    let particles = [];
-    let pointer = { x: -9999, y: -9999, active: false, manual: false };
-    let autoTour = true;
-    let zoom = 1.48;
-    let startTime = performance.now();
-    let audioFadeTimer = null;
-
-    function fadeAudio(targetVol, durationMs = 1200) {
-      clearInterval(audioFadeTimer);
-      const startVol = bgm.volume;
-      const steps = 24;
-      const stepTime = durationMs / steps;
-      let i = 0;
-      audioFadeTimer = setInterval(() => {
-        i++;
-        bgm.volume = Math.max(0, Math.min(1, startVol + (targetVol - startVol) * (i / steps)));
-        if (i >= steps) {
-          clearInterval(audioFadeTimer);
-          if (targetVol === 0) bgm.pause();
-        }
-      }, stepTime);
-    }
-
-    async function startExperience() {
-      overlay.style.opacity = '0';
-      setTimeout(() => { overlay.style.display = 'none'; }, 800);
-      try {
-        bgm.volume = 0;
-        await bgm.play();
-        fadeAudio(0.65, 1400);
-        musicBtn.textContent = 'Music: On';
-        musicBtn.classList.add('active');
-      } catch (_) {
-        musicBtn.textContent = 'Music: Off';
-      }
-    }
-
-    overlay.addEventListener('click', startExperience);
-    enterBtn.addEventListener('click', (e) => { e.stopPropagation(); startExperience(); });
-
-    tourBtn.addEventListener('click', () => {
-      autoTour = !autoTour;
-      tourBtn.textContent = `Auto Glow: ${autoTour ? 'On' : 'Off'}`;
-      tourBtn.classList.toggle('active', autoTour);
-    });
-
-    musicBtn.addEventListener('click', async () => {
-      if (bgm.paused) {
-        try {
-          bgm.volume = 0;
-          await bgm.play();
-          fadeAudio(0.65, 900);
-          musicBtn.textContent = 'Music: On';
-          musicBtn.classList.add('active');
-        } catch (_) {}
-      } else {
-        fadeAudio(0, 500);
-        musicBtn.textContent = 'Music: Off';
-        musicBtn.classList.remove('active');
-      }
-    });
-
-    snapBtn.addEventListener('click', () => {
-      const a = document.createElement('a');
-      a.download = 'one-love-portrait.png';
-      a.href = canvas.toDataURL('image/png');
-      a.click();
-    });
-
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    statusEl.style.display = 'block';
-    img.src = IMAGE_SRC;
-
-    img.onerror = () => {
-      statusEl.textContent = 'photo.jpg load nahi hui — repo root mein naam check karein.';
-    };
-
-    img.onload = () => {
-      statusEl.style.display = 'none';
-      buildScene();
-      requestAnimationFrame(loop);
-    };
-
-    function buildScene() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      vw = window.innerWidth;
-      vh = window.innerHeight;
-      canvas.width = Math.floor(vw * dpr);
-      canvas.height = Math.floor(vh * dpr);
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth; h = window.innerHeight;
+      canvas.width = w * dpr; canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawTextLayer();
+    }
 
-      // Offscreen portrait sampling with edge-preserving contrast
-      const sampleW = Math.min(460, Math.max(260, Math.floor(vw * 0.65)));
-      const sampleH = Math.floor(sampleW * (vh / vw));
-      const off = document.createElement('canvas');
-      off.width = sampleW;
-      off.height = sampleH;
-      const octx = off.getContext('2d');
-
-      octx.fillStyle = '#000';
-      octx.fillRect(0, 0, sampleW, sampleH);
-
-      const imgRatio = img.width / img.height;
-      const boxRatio = sampleW / (sampleH * 0.78);
-      let drawW, drawH;
-      if (boxRatio > imgRatio) {
-        drawH = sampleH * 0.78;
-        drawW = drawH * imgRatio;
-      } else {
-        drawW = sampleW * 0.94;
-        drawH = drawW / imgRatio;
-      }
-      const dx = (sampleW - drawW) / 2;
-      const dy = sampleH * 0.09;
-      octx.drawImage(img, dx, dy, drawW, drawH);
-
-      const pxData = octx.getImageData(0, 0, sampleW, sampleH).data;
-      const lum = new Float32Array(sampleW * sampleH);
-      for (let i = 0; i < sampleW * sampleH; i++) {
-        const p = i * 4;
-        lum[i] = (0.299 * pxData[p] + 0.587 * pxData[p + 1] + 0.114 * pxData[p + 2]) / 255;
-      }
-
-      const stepY = vw < 600 ? 6.2 : 7.0;
-      const stepX = vw < 600 ? 4.4 : 4.8;
-      const fontSize = vw < 600 ? 5.6 : 6.2;
-
-      rows = [];
-      let langIdx = 0;
-
-      for (let y = 0; y < vh; y += stepY) {
-        const [lang, text] = LANGUAGES[langIdx % LANGUAGES.length];
-        langIdx++;
-
-        const sy = Math.min(sampleH - 2, Math.max(1, Math.floor((y / vh) * sampleH)));
-        const cells = [];
-        let charIdx = 0;
-
-        for (let x = 0; x < vw; x += stepX) {
-          const sx = Math.min(sampleW - 2, Math.max(1, Math.floor((x / vw) * sampleW)));
-          const idx = sy * sampleW + sx;
-
-          const gx = (lum[idx + 1] - lum[idx - 1]) * 1.4;
-          const gy = (lum[idx + sampleW] - lum[idx - sampleW]) * 1.4;
-          const edge = Math.min(1, Math.hypot(gx, gy));
-
-          const base = Math.pow(lum[idx], 0.72);
-          const tone = Math.min(1, base * 0.88 + edge * 0.42);
-          const ch = text[charIdx % text.length];
-          charIdx++;
-
-          if (ch.trim() !== '') {
-            cells.push({ x, ch, tone, edge, lang });
-          }
+    function drawTextLayer() {
+      ctx.clearRect(0, 0, w, h);
+      ctx.font = '500 5.5px Georgia, "Noto Sans Devanagari", serif';
+      ctx.textBaseline = 'top';
+      let i = 0;
+      for (let y = 0; y < h; y += 6.8) {
+        const [lang, txt] = LANGS[i % LANGS.length];
+        i++;
+        let x = 0, ci = 0, row = '';
+        while (x < w + 80) {
+          row += txt[ci % txt.length];
+          ci++; x += 3.8;
         }
-        rows.push({ y, lang, cells, fontSize });
+        ctx.fillStyle = 'rgba(235, 182, 108, 0.30)';
+        ctx.fillText(row, 0, y);
       }
-
-      // Subtle floating gold dust
-      particles = Array.from({ length: 42 }, () => ({
-        x: Math.random() * vw,
-        y: Math.random() * vh,
-        r: 0.7 + Math.random() * 1.6,
-        vx: (Math.random() - 0.5) * 0.18,
-        vy: -0.12 - Math.random() * 0.25,
-        a: 0.12 + Math.random() * 0.35
-      }));
     }
 
-    function loop(now) {
-      const t = (now - startTime) * 0.001;
-      zoom += (1 - zoom) * 0.032;
-
-      ctx.fillStyle = '#080402';
-      ctx.fillRect(0, 0, vw, vh);
-
-      // Gentle auto-tour point when user isn't dragging
-      let focusX = pointer.x;
-      let focusY = pointer.y;
-      let focusActive = pointer.active;
-
-      if (!pointer.manual && autoTour) {
-        focusX = vw * (0.5 + 0.17 * Math.sin(t * 0.55));
-        focusY = vh * (0.43 + 0.12 * Math.cos(t * 0.82));
-        focusActive = true;
-      }
-
-      ctx.save();
-      ctx.translate(vw / 2, vh / 2);
-      ctx.scale(zoom, zoom);
-      ctx.translate(-vw / 2, -vh / 2);
-
-      const radius = vw < 600 ? 78 : 108;
-      let activeLang = null;
-      let bestDist = Infinity;
-
-      for (let r = 0; r < rows.length; r++) {
-        const row = rows[r];
-        ctx.font = `500 ${row.fontSize}px Georgia, "Noto Sans Devanagari", sans-serif`;
-        ctx.textBaseline = 'top';
-
-        for (let c = 0; c < row.cells.length; c++) {
-          const cell = row.cells[c];
-          let glow = 0;
-
-          if (focusActive) {
-            const d = Math.hypot(cell.x - focusX, row.y - focusY);
-            if (d < radius) {
-              glow = 1 - d / radius;
-              if (pointer.manual && d < bestDist && d < 46) {
-                bestDist = d;
-                activeLang = cell.lang;
-              }
-            }
-          }
-
-          const pulse = 0.94 + 0.06 * Math.sin(t * 2.2 + row.y * 0.02);
-          const red = Math.min(255, Math.floor(172 + cell.tone * 76 + glow * 34));
-          const green = Math.min(255, Math.floor(124 + cell.tone * 92 + cell.edge * 22 + glow * 45));
-          const blue = Math.min(255, Math.floor(74 + cell.tone * 72 + glow * 28));
-          const alpha = Math.min(1, (0.12 + cell.tone * 0.84) * pulse + glow * 0.25);
-
-          ctx.fillStyle = `rgba(${red},${green},${blue},${alpha})`;
-          ctx.fillText(cell.ch, cell.x, row.y);
-        }
-      }
-
-      // Floating dust particles
-      for (const p of particles) {
-        p.x = (p.x + p.vx + vw) % vw;
-        p.y = (p.y + p.vy + vh) % vh;
-        ctx.fillStyle = `rgba(248, 206, 138, ${p.a})`;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      ctx.restore();
-
-      if (pointer.manual && pointer.active) {
-        lensRing.style.left = `${pointer.x}px`;
-        lensRing.style.top = `${pointer.y}px`;
-        lensRing.style.opacity = '1';
-        lensRing.style.transform = 'translate(-50%, -50%) scale(1)';
-
-        langPill.textContent = activeLang || 'Hindi';
-        langPill.style.left = `${Math.max(92, pointer.x - 42)}px`;
-        langPill.style.top = `${pointer.y}px`;
-        langPill.style.opacity = '1';
-      } else {
-        lensRing.style.opacity = '0';
-        langPill.style.opacity = '0';
-      }
-
-      requestAnimationFrame(loop);
+    function move(x, y) {
+      const idx = Math.floor((y / Math.max(1, h)) * LANGS.length) % LANGS.length;
+      ring.style.left = x + 'px'; ring.style.top = y + 'px'; ring.style.opacity = 1;
+      pill.textContent = LANGS[idx][0];
+      pill.style.left = Math.max(85, x - 38) + 'px'; pill.style.top = y + 'px'; pill.style.opacity = 1;
     }
 
-    function updatePointer(x, y) {
-      pointer.x = x;
-      pointer.y = y;
-      pointer.active = true;
-      pointer.manual = true;
-    }
-
-    window.addEventListener('mousemove', (e) => updatePointer(e.clientX, e.clientY));
-    window.addEventListener('touchstart', (e) => {
-      if (e.touches[0]) updatePointer(e.touches[0].clientX, e.touches[0].clientY);
-    }, { passive: true });
-    window.addEventListener('touchmove', (e) => {
-      if (e.touches[0]) updatePointer(e.touches[0].clientX, e.touches[0].clientY);
-    }, { passive: true });
-    window.addEventListener('mouseleave', () => { pointer.manual = false; pointer.active = false; });
-    window.addEventListener('touchend', () => { setTimeout(() => { pointer.manual = false; }, 1200); });
-    window.addEventListener('resize', buildScene);
+    window.addEventListener('mousemove', e => move(e.clientX, e.clientY));
+    window.addEventListener('touchmove', e => { if (e.touches[0]) move(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    window.addEventListener('resize', resize);
+    musicBtn.addEventListener('click', async () => {
+      if (bgm.paused) { try { await bgm.play(); musicBtn.textContent = 'Music: On'; } catch (_) {} }
+      else { bgm.pause(); musicBtn.textContent = 'Music: Off'; }
+    });
+    resize();
   </script>
 </body>
 </html>
