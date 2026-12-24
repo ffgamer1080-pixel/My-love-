@@ -88,7 +88,6 @@
     }
     #top-title.show { opacity: 1; }
 
-    /* Multilingual "I love you" starting animation */
     #intro {
       position: fixed;
       inset: 0;
@@ -137,19 +136,38 @@
       letter-spacing: 0.4px;
     }
 
-    #ring {
+    /* 50% smaller magnifying glass (48px glass + handle) */
+    #glass {
       position: fixed;
-      width: 96px;
-      height: 96px;
-      border-radius: 50%;
-      border: 1.6px solid rgba(252, 212, 142, 0.96);
-      box-shadow: 0 0 24px rgba(245, 182, 88, 0.72), inset 0 0 18px rgba(245, 182, 88, 0.28);
-      transform: translate(-50%, -50%);
+      width: 78px;
+      height: 78px;
+      transform: translate(-50%, -50%) rotate(-35deg);
       pointer-events: none;
       opacity: 0;
       z-index: 22;
       transition: opacity 0.14s ease;
     }
+    #glass .rim {
+      position: absolute;
+      left: 6px;
+      top: 15px;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 1.6px solid rgba(252, 212, 142, 0.96);
+      box-shadow: 0 0 18px rgba(245, 182, 88, 0.72), inset 0 0 12px rgba(245, 182, 88, 0.28);
+    }
+    #glass .handle {
+      position: absolute;
+      left: 52px;
+      top: 36px;
+      width: 24px;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(248, 204, 132, 0.95), rgba(168, 114, 48, 0.92));
+      box-shadow: 0 0 12px rgba(245, 182, 88, 0.55);
+    }
+
     #pill {
       position: fixed;
       transform: translate(-118%, -50%);
@@ -211,7 +229,11 @@
 
   <canvas id="lens-canvas"></canvas>
   <div class="vignette"></div>
-  <div id="ring"></div>
+
+  <div id="glass" aria-hidden="true">
+    <div class="rim"></div>
+    <div class="handle"></div>
+  </div>
   <div id="pill"></div>
 
   <div id="controls">
@@ -247,15 +269,16 @@
     const ctx = canvas.getContext('2d');
     const lensCanvas = document.getElementById('lens-canvas');
     const lctx = lensCanvas.getContext('2d');
-    const ring = document.getElementById('ring');
+    const glass = document.getElementById('glass');
     const pill = document.getElementById('pill');
     const bgm = document.getElementById('bgm');
     const autoBtn = document.getElementById('auto-btn');
     const musicBtn = document.getElementById('music-btn');
     const replayBtn = document.getElementById('replay-btn');
 
-    const LENS_RADIUS = 48;
-    const ZOOM_FACTOR = 1.9;
+    // 50% smaller than 48px
+    const LENS_RADIUS = 24;
+    const ZOOM_FACTOR = 2.15;
 
     let w = 0, h = 0, dpr = 1, rows = [], introRows = [], dust = [];
     let autoGlow = true;
@@ -298,7 +321,6 @@
         rows.push({ y, lang, line, phase: idx * 0.3 });
       }
 
-      // Large multilingual "I love you" lines for the opening animation
       introRows = [];
       for (let i = 0; i < 16; i++) {
         const [lang, txt] = LANGS[(i * 2) % LANGS.length];
@@ -397,12 +419,12 @@
       lctx.arc(gx, gy, LENS_RADIUS, 0, Math.PI * 2);
       lctx.clip();
 
-      lctx.fillStyle = 'rgba(18, 10, 4, 0.92)';
+      lctx.fillStyle = 'rgba(18, 10, 4, 0.94)';
       lctx.fillRect(gx - LENS_RADIUS, gy - LENS_RADIUS, LENS_RADIUS * 2, LENS_RADIUS * 2);
 
       lctx.font = `600 ${(5.6 * ZOOM_FACTOR).toFixed(1)}px Georgia, "Noto Sans Devanagari", serif`;
       lctx.textBaseline = 'top';
-      lctx.fillStyle = 'rgba(255, 214, 146, 0.95)';
+      lctx.fillStyle = 'rgba(255, 222, 162, 0.98)';
 
       for (let i = 0; i < rows.length; i++) {
         const r = rows[i];
@@ -414,11 +436,11 @@
       }
 
       const sheen = lctx.createRadialGradient(
-        gx - LENS_RADIUS * 0.35, gy - LENS_RADIUS * 0.35, 4,
+        gx - LENS_RADIUS * 0.35, gy - LENS_RADIUS * 0.35, 2,
         gx, gy, LENS_RADIUS
       );
-      sheen.addColorStop(0, 'rgba(255, 238, 200, 0.22)');
-      sheen.addColorStop(1, 'rgba(0, 0, 0, 0.35)');
+      sheen.addColorStop(0, 'rgba(255, 240, 206, 0.28)');
+      sheen.addColorStop(1, 'rgba(0, 0, 0, 0.32)');
       lctx.fillStyle = sheen;
       lctx.fillRect(gx - LENS_RADIUS, gy - LENS_RADIUS, LENS_RADIUS * 2, LENS_RADIUS * 2);
 
@@ -467,17 +489,18 @@
         drawMagnifier(gx, gy);
 
         const li = Math.floor((gy / Math.max(1, h)) * LANGS.length) % LANGS.length;
-        ring.style.left = gx + 'px';
-        ring.style.top = gy + 'px';
-        ring.style.opacity = '1';
+        // Offset glass center slightly so handle extends outward naturally
+        glass.style.left = (gx + 24) + 'px';
+        glass.style.top = (gy - 16) + 'px';
+        glass.style.opacity = '1';
 
         pill.textContent = LANGS[li][0];
-        pill.style.left = Math.max(96, gx - 50) + 'px';
+        pill.style.left = Math.max(78, gx - 34) + 'px';
         pill.style.top = gy + 'px';
         pill.style.opacity = '1';
       } else {
         lensCanvas.style.opacity = '0';
-        ring.style.opacity = '0';
+        glass.style.opacity = '0';
         pill.style.opacity = '0';
       }
 
