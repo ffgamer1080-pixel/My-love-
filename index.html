@@ -3,17 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>I Love You - 60 Languages</title>
+  <title>I Love You - Portrait</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
-      background: #0b0603;
+      background: #060302;
       overflow: hidden;
       font-family: 'Georgia', serif;
       color: #ffdfb8;
-      display: flex;
-      justify-content: center;
-      align-items: center;
       height: 100vh;
       touch-action: none;
     }
@@ -21,64 +18,60 @@
       display: block;
       width: 100vw;
       height: 100vh;
-      cursor: crosshair;
-    }
-    #tooltip {
-      position: fixed;
-      pointer-events: none;
-      background: rgba(20, 12, 6, 0.85);
-      border: 1px solid rgba(255, 198, 130, 0.6);
-      color: #ffe8c8;
-      padding: 6px 14px;
-      border-radius: 20px;
-      font-size: 13px;
-      font-style: italic;
-      opacity: 0;
-      transition: opacity 0.15s ease;
-      transform: translate(-50%, -130%);
-      z-index: 10;
-      box-shadow: 0 0 15px rgba(255, 170, 80, 0.35);
     }
     #start-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(11, 6, 3, 0.92);
+      background: radial-gradient(circle at center, rgba(35,18,6,0.92), #060302 80%);
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      gap: 18px;
+      gap: 16px;
       z-index: 30;
       cursor: pointer;
-      transition: opacity 0.9s ease;
+      transition: opacity 0.8s ease;
     }
     #intro-text {
-      font-size: clamp(32px, 7vw, 64px);
-      color: #ffe0b5;
-      text-shadow: 0 0 25px #ff943d, 0 0 50px #ff6a00;
-      text-align: center;
+      font-size: clamp(30px, 7vw, 60px);
+      color: #ffe4c2;
+      text-shadow: 0 0 24px rgba(255, 155, 65, 0.9);
     }
     #start-btn {
-      padding: 10px 24px;
+      padding: 10px 22px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 200, 135, 0.7);
-      background: rgba(255, 150, 60, 0.15);
-      color: #ffe8c8;
-      font-size: 15px;
-      letter-spacing: 0.5px;
+      border: 1px solid rgba(255, 205, 140, 0.75);
+      background: rgba(255, 150, 60, 0.16);
+      color: #fff0db;
+      font-size: 14px;
     }
     #music-toggle {
       position: fixed;
-      right: 16px;
-      bottom: 16px;
+      right: 14px;
+      bottom: 14px;
       z-index: 25;
-      padding: 8px 14px;
+      padding: 7px 13px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 198, 130, 0.5);
-      background: rgba(20, 12, 6, 0.8);
+      border: 1px solid rgba(255, 200, 130, 0.45);
+      background: rgba(16, 9, 4, 0.82);
       color: #ffe8c8;
       font-size: 12px;
       cursor: pointer;
+    }
+    #tooltip {
+      position: fixed;
+      pointer-events: none;
+      background: rgba(18, 10, 4, 0.9);
+      border: 1px solid rgba(255, 200, 135, 0.65);
+      color: #fff0dc;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-style: italic;
+      opacity: 0;
+      transform: translate(-50%, -140%);
+      z-index: 20;
+      white-space: nowrap;
     }
   </style>
 </head>
@@ -99,71 +92,25 @@
     const IMAGE_SRC = 'photo.jpg';
 
     const phrases = [
-      { lang: 'English', text: 'I love you ' },
-      { lang: 'Hindi', text: 'मैं तुमसे प्यार करता हूँ ' },
-      { lang: 'Spanish', text: 'Te amo ' },
-      { lang: 'French', text: 'Je t\'aime ' },
-      { lang: 'Italian', text: 'Ti amo ' },
-      { lang: 'German', text: 'Ich liebe dich ' },
-      { lang: 'Portuguese', text: 'Eu te amo ' },
-      { lang: 'Japanese', text: '愛してる ' },
-      { lang: 'Korean', text: '사랑해 ' },
-      { lang: 'Chinese', text: '我爱你 ' },
-      { lang: 'Russian', text: 'Я тебя люблю ' },
-      { lang: 'Arabic', text: 'أحبك ' },
-      { lang: 'Turkish', text: 'Seni seviyorum ' },
-      { lang: 'Dutch', text: 'Ik hou van jou ' },
-      { lang: 'Swedish', text: 'Jag älskar dig ' },
-      { lang: 'Polish', text: 'Kocham cię ' },
-      { lang: 'Greek', text: 'Σ\'αγαπώ ' },
-      { lang: 'Bengali', text: 'আমি তোমায় ভালোবাসি ' },
-      { lang: 'Punjabi', text: 'ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ ' },
-      { lang: 'Urdu', text: 'میں تم سے پیار کرتا ہوں ' },
-      { lang: 'Tamil', text: 'நான் உன்னை காதலிக்கிறேன் ' },
-      { lang: 'Telugu', text: 'నేను నిన్ను ప్రేమిస్తున్నాను ' },
-      { lang: 'Gujarati', text: 'હું તને પ્રેમ કરું છું ' },
-      { lang: 'Marathi', text: 'मी तुझ्यावर प्रेम करतो ' },
-      { lang: 'Malayalam', text: 'ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു ' },
-      { lang: 'Kannada', text: 'ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ ' },
-      { lang: 'Filipino', text: 'Mahal kita ' },
-      { lang: 'Indonesian', text: 'Aku cinta kamu ' },
-      { lang: 'Vietnamese', text: 'Anh yêu em ' },
-      { lang: 'Thai', text: 'ฉันรักคุณ ' },
-      { lang: 'Icelandic', text: 'Ég elska þig ' },
-      { lang: 'Finnish', text: 'Rakastan sinua ' },
-      { lang: 'Norwegian', text: 'Jeg elsker deg ' },
-      { lang: 'Danish', text: 'Jeg elsker dig ' },
-      { lang: 'Czech', text: 'Miluji tě ' },
-      { lang: 'Slovak', text: 'Ľúbim ťa ' },
-      { lang: 'Romanian', text: 'Te iubesc ' },
-      { lang: 'Hungarian', text: 'Szeretlek ' },
-      { lang: 'Ukrainian', text: 'Я тебе кохаю ' },
-      { lang: 'Hebrew', text: 'אני אוהב אותך ' },
-      { lang: 'Persian', text: 'دوستت دارم ' },
-      { lang: 'Swahili', text: 'Nakupenda ' },
-      { lang: 'Lithuanian', text: 'Aš tave myliu ' },
-      { lang: 'Latvian', text: 'Es tevi mīlu ' },
-      { lang: 'Estonian', text: 'Ma armastan sind ' },
-      { lang: 'Croatian', text: 'Volim te ' },
-      { lang: 'Serbian', text: 'Волим те ' },
-      { lang: 'Bulgarian', text: 'Обичам те ' },
-      { lang: 'Catalan', text: 'T\'estimo ' },
-      { lang: 'Irish', text: 'Taim i\'ngra leat ' },
-      { lang: 'Welsh', text: 'Rwy\'n dy garu di ' },
-      { lang: 'Scottish', text: 'Tha gaol agam ort ' },
-      { lang: 'Hawaiian', text: 'Aloha au iā ʻoe ' },
-      { lang: 'Afrikaans', text: 'Ek het jou lief ' },
-      { lang: 'Malay', text: 'Saya cinta padamu ' },
-      { lang: 'Nepali', text: 'म तिमीलाई माया गर्छु ' },
-      { lang: 'Georgian', text: 'მიყვარხარ ' },
-      { lang: 'Armenian', text: 'Ես քեզ սիրում եմ ' },
-      { lang: 'Albanian', text: 'Të dua ' },
-      { lang: 'Esperanto', text: 'Mi amas vin ' }
+      { lang: 'English', text: 'ILOVEYOU' },
+      { lang: 'Spanish', text: 'TEAMO' },
+      { lang: 'French', text: 'JETAIME' },
+      { lang: 'Italian', text: 'TIAMO' },
+      { lang: 'German', text: 'ICHLIEBEDICH' },
+      { lang: 'Portuguese', text: 'EUTEAMO' },
+      { lang: 'Turkish', text: 'SENISEVIYORUM' },
+      { lang: 'Indonesian', text: 'AKUCINTAKAMU' },
+      { lang: 'Hindi', text: 'मैंतुमसेप्यारकरताहूँ' },
+      { lang: 'Arabic', text: 'أحبك' },
+      { lang: 'Japanese', text: '愛してる' },
+      { lang: 'Korean', text: '사랑해' },
+      { lang: 'Russian', text: 'Ятебялюблю' }
     ];
 
     const audio = document.getElementById('bg-music');
     const overlay = document.getElementById('start-overlay');
     const toggleBtn = document.getElementById('music-toggle');
+    const tooltip = document.getElementById('tooltip');
 
     function updateMusicLabel() {
       toggleBtn.textContent = audio.paused ? 'Music: Off' : 'Music: On';
@@ -171,160 +118,174 @@
 
     overlay.addEventListener('click', async () => {
       overlay.style.opacity = 0;
-      setTimeout(() => { overlay.style.display = 'none'; }, 900);
-      try {
-        audio.volume = 0.7;
-        await audio.play();
-      } catch (e) {}
+      setTimeout(() => { overlay.style.display = 'none'; }, 800);
+      try { audio.volume = 0.7; await audio.play(); } catch (e) {}
       updateMusicLabel();
     });
 
     toggleBtn.addEventListener('click', async () => {
-      if (audio.paused) {
-        try { await audio.play(); } catch (e) {}
-      } else {
-        audio.pause();
-      }
+      if (audio.paused) { try { await audio.play(); } catch (e) {} }
+      else { audio.pause(); }
       updateMusicLabel();
     });
 
     const canvas = document.getElementById('canvas');
     const ctx = canvas.getContext('2d');
-    const tooltip = document.getElementById('tooltip');
 
-    let width, height, imgData, imgW, imgH;
-    let mouse = { x: -999, y: -999, active: false };
-    let zoom = 3.5;
-    const targetZoom = 1;
-    let rows = [];
-    const fontSize = 10;
-    const lineHeight = 12;
+    let w, h, cells = [];
+    let pointer = { x: -9999, y: -9999, active: false };
+    let zoom = 1.65;
 
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.src = IMAGE_SRC;
 
     img.onload = () => {
-      init();
-      animate();
+      buildPortrait();
+      requestAnimationFrame(render);
     };
 
-    function init() {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
+    function buildPortrait() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
+      // Portrait ko center mein fit karne ke liye contain/cover blend
       const off = document.createElement('canvas');
-      const offCtx = off.getContext('2d');
-      const scale = Math.max(width / img.width, height / img.height);
-      imgW = off.width = width;
-      imgH = off.height = height;
+      off.width = w;
+      off.height = h;
+      const octx = off.getContext('2d');
 
-      const drawW = img.width * scale;
-      const drawH = img.height * scale;
-      const offsetX = (width - drawW) / 2;
-      const offsetY = (height - drawH) / 2;
+      const imgRatio = img.width / img.height;
+      const viewRatio = w / h;
+      let drawW, drawH, offsetX, offsetY;
 
-      offCtx.drawImage(img, offsetX, offsetY, drawW, drawH);
-      imgData = offCtx.getImageData(0, 0, width, height).data;
+      if (viewRatio < imgRatio) {
+        drawW = w * 0.96;
+        drawH = drawW / imgRatio;
+      } else {
+        drawH = h * 0.94;
+        drawW = drawH * imgRatio;
+      }
+      offsetX = (w - drawW) / 2;
+      offsetY = (h - drawH) / 2;
 
-      rows = [];
-      let phraseIdx = 0;
-      for (let y = 0; y < height; y += lineHeight) {
-        let rowChars = [];
-        let x = 0;
-        while (x < width) {
-          const p = phrases[phraseIdx % phrases.length];
-          phraseIdx++;
-          for (let i = 0; i < p.text.length && x < width; i++) {
-            const ch = p.text[i];
-            const px = Math.min(width - 1, Math.floor(x));
-            const py = Math.min(height - 1, Math.floor(y));
-            const idx = (py * width + px) * 4;
-            const r = imgData[idx];
-            const g = imgData[idx + 1];
-            const b = imgData[idx + 2];
-            const brightness = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      octx.fillStyle = '#000';
+      octx.fillRect(0, 0, w, h);
+      octx.drawImage(img, offsetX, offsetY, drawW, drawH);
 
-            rowChars.push({ ch, x, y, brightness, lang: p.lang });
-            x += fontSize * 0.62;
+      const data = octx.getImageData(0, 0, w, h).data;
+      cells = [];
+
+      const stepY = w < 600 ? 7.5 : 8.5;
+      const stepX = w < 600 ? 5.2 : 5.8;
+      let pIndex = 0;
+
+      for (let y = 0; y < h; y += stepY) {
+        const phrase = phrases[pIndex % phrases.length];
+        pIndex++;
+        let charIdx = 0;
+
+        for (let x = 0; x < w; x += stepX) {
+          const px = Math.min(w - 1, Math.floor(x));
+          const py = Math.min(h - 1, Math.floor(y));
+          const i = (py * w + px) * 4;
+
+          // Contrast boost + soft gamma
+          let lum = (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255;
+          lum = Math.pow(lum, 0.72);
+          lum = Math.min(1, Math.max(0, (lum - 0.12) * 1.25));
+
+          if (lum > 0.1) {
+            const ch = phrase.text[charIdx % phrase.text.length];
+            charIdx++;
+            cells.push({ x, y, ch, lum, lang: phrase.lang });
           }
         }
-        rows.push(rowChars);
       }
     }
 
-    function animate() {
-      ctx.fillStyle = '#0b0603';
-      ctx.fillRect(0, 0, width, height);
+    function render() {
+      ctx.fillStyle = '#060302';
+      ctx.fillRect(0, 0, w, h);
 
-      if (zoom > targetZoom) {
-        zoom += (targetZoom - zoom) * 0.02;
-        if (Math.abs(zoom - targetZoom) < 0.005) zoom = targetZoom;
-      }
+      zoom += (1 - zoom) * 0.035;
 
       ctx.save();
-      ctx.translate(width / 2, height / 2);
+      ctx.translate(w / 2, h / 2);
       ctx.scale(zoom, zoom);
-      ctx.translate(-width / 2, -height / 2);
+      ctx.translate(-w / 2, -h / 2);
 
-      ctx.font = `600 ${fontSize}px Georgia, serif`;
-      let hoveredLang = null;
+      const fontSize = w < 600 ? 7.2 : 8.2;
+      ctx.font = `700 ${fontSize}px Georgia, serif`;
+      ctx.textBaseline = 'top';
 
-      for (let r = 0; r < rows.length; r++) {
-        const row = rows[r];
-        for (let c = 0; c < row.length; c++) {
-          const item = row[c];
-          if (item.brightness < 0.08) continue;
+      let activeLang = null;
+      const radius = w < 600 ? 90 : 125;
 
-          let glow = 0;
-          if (mouse.active) {
-            const dx = item.x - mouse.x;
-            const dy = item.y - mouse.y;
-            const dist = Math.sqrt(dx * dx + dy * dy);
-            if (dist < 110) {
-              glow = (1 - dist / 110);
-              if (dist < 22) hoveredLang = item.lang;
-            }
+      for (let i = 0; i < cells.length; i++) {
+        const c = cells[i];
+        let boost = 0;
+
+        if (pointer.active) {
+          const dx = c.x - pointer.x;
+          const dy = c.y - pointer.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < radius) {
+            boost = 1 - dist / radius;
+            if (dist < 24) activeLang = c.lang;
           }
-
-          const alpha = Math.min(1, item.brightness * 1.15 + glow * 0.7);
-          const red = Math.min(255, Math.floor(220 + glow * 35));
-          const green = Math.min(255, Math.floor(155 * item.brightness + glow * 90));
-          const blue = Math.min(255, Math.floor(95 * item.brightness + glow * 70));
-
-          ctx.fillStyle = `rgba(${red}, ${green}, ${blue}, ${alpha})`;
-          ctx.fillText(item.ch, item.x, item.y);
         }
+
+        const r = Math.min(255, Math.floor(190 + c.lum * 65 + boost * 40));
+        const g = Math.min(255, Math.floor(105 * c.lum + boost * 115));
+        const b = Math.min(255, Math.floor(45 * c.lum + boost * 95));
+        const a = Math.min(1, c.lum * 0.92 + boost * 0.35);
+
+        ctx.fillStyle = `rgba(${r},${g},${b},${a})`;
+        ctx.fillText(c.ch, c.x, c.y);
+      }
+
+      if (pointer.active) {
+        const grad = ctx.createRadialGradient(pointer.x, pointer.y, 4, pointer.x, pointer.y, radius);
+        grad.addColorStop(0, 'rgba(255, 195, 120, 0.22)');
+        grad.addColorStop(1, 'rgba(255, 140, 50, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(pointer.x, pointer.y, radius, 0, Math.PI * 2);
+        ctx.fill();
       }
 
       ctx.restore();
 
-      if (mouse.active && hoveredLang) {
-        tooltip.textContent = hoveredLang;
-        tooltip.style.left = mouse.x + 'px';
-        tooltip.style.top = mouse.y + 'px';
+      if (pointer.active && activeLang) {
+        tooltip.textContent = activeLang;
+        tooltip.style.left = pointer.x + 'px';
+        tooltip.style.top = pointer.y + 'px';
         tooltip.style.opacity = 1;
       } else {
         tooltip.style.opacity = 0;
       }
 
-      requestAnimationFrame(animate);
+      requestAnimationFrame(render);
     }
 
-    function updateMouse(clientX, clientY) {
-      mouse.x = clientX;
-      mouse.y = clientY;
-      mouse.active = true;
+    function setPointer(x, y) {
+      pointer.x = x;
+      pointer.y = y;
+      pointer.active = true;
     }
 
-    window.addEventListener('mousemove', (e) => updateMouse(e.clientX, e.clientY));
+    window.addEventListener('mousemove', (e) => setPointer(e.clientX, e.clientY));
     window.addEventListener('touchmove', (e) => {
-      const t = e.touches[0];
-      updateMouse(t.clientX, t.clientY);
+      if (e.touches[0]) setPointer(e.touches[0].clientX, e.touches[0].clientY);
     }, { passive: true });
-    window.addEventListener('mouseleave', () => { mouse.active = false; });
-    window.addEventListener('touchend', () => { mouse.active = false; });
-    window.addEventListener('resize', init);
+    window.addEventListener('mouseleave', () => { pointer.active = false; });
+    window.addEventListener('touchend', () => { pointer.active = false; });
+    window.addEventListener('resize', buildPortrait);
   </script>
 </body>
 </html>
