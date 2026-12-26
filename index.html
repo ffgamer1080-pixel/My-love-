@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="A bouquet of seven blooming roses made of little letters. Personalize the tag, the message and the colors, and send it to someone special.">
+  <title>For you — A bouquet that never fades</title>
+  <link rel="icon" href="./assets/Heart.svg">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./flowers.js"></script>
+  <script defer src="./animation.js"></script>
+  <script defer src="./script.js"></script>
+</head>
+<body data-color="pink">
+  <section id="music-gate" role="dialog" aria-modal="true" aria-labelledby="music-gate-title">
+    <div class="music-gate-card">
+      <p id="music-gate-title">A little surprise for you</p>
+      <button type="button" id="start-website">▶ Play Music</button>
+    </div>
+  </section>
+  <main id="stage" aria-label="A bouquet for you">
+    <canvas id="bouquet" role="img" aria-label="Seven pink roses made from tiny glowing letters bloom above a silver bow as petals drift by."></canvas>
+    <h1 class="message opening" id="opening"></h1>
+    <button id="tag" aria-label="Personalize the gift tag" title="Personalize the gift tag" type="button"><span dir="auto"></span></button>
+    <p class="message closing" id="closing"><span dir="auto"></span><i class="heart" aria-hidden="true"></i></p>
+  </main>
+  <nav aria-label="Bouquet controls">
+    <button type="button" class="round" id="edit" title="Personalize" aria-label="Personalize" aria-haspopup="dialog"><i></i></button>
+    <button type="button" class="round" id="sound" title="Play music" aria-label="Play music" aria-pressed="false"><i></i><span class="wave" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></span></button>
+    <button type="button" class="round" id="original" title="Watch original with code" aria-label="Watch original with code" aria-haspopup="dialog"><i></i></button>
+    <button type="button" class="round" id="replay" title="Replay bouquet" aria-label="Replay bouquet"><i></i></button>
+  </nav>
+  <audio id="music" preload="auto" src="./assets/music.mp3" loop></audio>
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="customize">
+      <header>
+        <h2 id="editor-title">Personalize</h2>
+        <button type="button" class="close" aria-label="Close editor"><i></i></button>
+      </header>
+      <label>Gift tag<input name="recipient" maxlength="30" dir="auto" required autocomplete="off"></label>
+      <label>Opening message<input name="opening" maxlength="72" required dir="auto" autocomplete="off"></label>
+      <label>Closing message<input name="closing" maxlength="56" required dir="auto" autocomplete="off"></label>
+      <fieldset>
+        <legend>Rose color</legend>
+        <div class="options">
+          <label><input type="radio" name="color" value="pink"><span>Pink</span></label>
+          <label><input type="radio" name="color" value="red"><span>Red</span></label>
+          <label><input type="radio" name="color" value="white"><span>White</span></label>
+        </div>
+      </fieldset>
+      <div class="actions">
+        <button type="button" id="copy"><i></i><span>Copy link</span></button>
+        <button type="submit" id="show"><i></i>Play</button>
+      </div>
+      <div aria-live="polite" id="notice"></div>
+      <input type="text" readonly id="manual" hidden aria-label="Personalized link">
+    </form>
+  </dialog>
+  <dialog id="movie" aria-label="Original bouquet with scrolling code">
+    <video src="./assets/original.mp4" preload="none" playsinline controls loop></video>
+    <button type="button" class="round close" aria-label="Close original"><i></i></button>
+  </dialog>
+  <noscript>Turn on JavaScript to see the flowers bloom, or <a href="./assets/original.mp4">watch the original bouquet</a>.</noscript>
+</body>
+</html>
